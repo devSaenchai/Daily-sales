@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Sales - Fourza</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #e5e5e5;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Background gradient effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(255, 60, 172, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff3cac 0%, #784ba0 50%, #2b86c5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 0.8s ease backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+
+
+        .glass-card:nth-child(2) { animation-delay: 0.1s; }
+        .glass-card:nth-child(3) { animation-delay: 0.2s; }
+        .glass-card:nth-child(4) { animation-delay: 0.3s; }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #ff3cac, #784ba0);
+            border-radius: 2px;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Admin Section */
+        .admin-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-family: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+        }
+
+        /* Custom dropdown arrow for select */
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        /* Style select dropdown options */
+        select option {
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 12px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: rgba(255, 60, 172, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(255, 60, 172, 0.1);
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        /* Balance Display */
+        .balance-card {
+            text-align: center;
+            padding: 40px 32px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .balance-section {
+            margin-bottom: 32px;
+        }
+
+        .balance-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .balance-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Buttons */
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff3cac 0%, #784ba0 50%, #2b86c5 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 60, 172, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 60, 172, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-delete-all {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-delete-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Form Layout */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9ca3af;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease backwards;
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0.05s; }
+        tbody tr:nth-child(2) { animation-delay: 0.1s; }
+        tbody tr:nth-child(3) { animation-delay: 0.15s; }
+        tbody tr:nth-child(4) { animation-delay: 0.2s; }
+        tbody tr:nth-child(5) { animation-delay: 0.25s; }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        td {
+            padding: 16px;
+            font-size: 0.9rem;
+            color: #e5e5e5;
+        }
+
+        .income {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .expense {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .transfer {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 0.95rem;
+            }
+
+            .glass-card {
+                padding: 24px;
+                margin-bottom: 16px;
+                border-radius: 20px;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+                margin-bottom: 20px;
+            }
+
+            .balance-amount {
+                font-size: 2rem;
+            }
+
+            .balance-card {
+                padding: 32px 24px;
+            }
+
+            .balance-section {
+                margin-bottom: 24px;
+            }
+
+            .admin-controls {
+                flex-direction: column;
+            }
+
+            .input-group {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            button {
+                width: 100%;
+                padding: 14px 24px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 12px;
+            }
+
+            table {
+                min-width: 650px;
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 12px 10px;
+                white-space: nowrap;
+            }
+
+            th {
+                font-size: 0.7rem;
+                padding: 14px 10px;
+            }
+
+            select {
+                background-position: right 12px center;
+                padding-right: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+                letter-spacing: -0.5px;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+            }
+
+            .balance-amount {
+                font-size: 1.75rem;
+            }
+
+            .glass-card {
+                padding: 20px;
+                border-radius: 16px;
+            }
+
+            .card-title {
+                font-size: 1rem;
+            }
+
+            input, select {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+                border-radius: 10px;
+            }
+
+            select {
+                background-position: right 10px center;
+                padding-right: 32px;
+            }
+
+            button {
+                padding: 12px 20px;
+                font-size: 0.85rem;
+                border-radius: 10px;
+            }
+
+            .btn-danger {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
+
+            table {
+                min-width: 600px;
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            th {
+                font-size: 0.65rem;
+                padding: 12px 8px;
+            }
+
+            label {
+                font-size: 0.75rem;
+                margin-bottom: 6px;
+            }
+
+            .balance-label {
+                font-size: 0.7rem;
+            }
+
+            .balance-section {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .glass-card {
+                padding: 16px;
+            }
+
+            .balance-amount {
+                font-size: 1.5rem;
+            }
+
+            input, select {
+                padding: 9px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TOUCH WUD - Daily Sales</h1>
+            <p class="subtitle">Track your business transactions with ease</p>
+        </header>
+
+        <div class="glass-card">
+            <h2 class="card-title">Administration</h2>
+            <div class="admin-controls">
+                <div class="input-group">
+                    <label for="initial-cash">Initial Cash (₹)</label>
+                    <input type="number" id="initial-cash" value="0">
+                </div>
+                <div class="input-group">
+                    <label for="initial-bank">Initial Bank (₹)</label>
+                    <input type="number" id="initial-bank" value="0">
+                </div>
+                <button onclick="setInitialBalance()" class="btn-success">Set Balance</button>
+                <button onclick="downloadRecords()" class="btn-download">Download</button>
+                <button onclick="clearAllRecords()" class="btn-delete-all">Clear All</button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="glass-card balance-card">
+                <div class="balance-section">
+                    <div class="balance-label">Cash Balance</div>
+                    <div class="balance-amount" id="current-cash">0.00 ₹</div>
+                </div>
+                <div class="balance-section">
+                    <div class="balance-label">Bank Balance</div>
+                    <div class="balance-amount" id="current-bank">0.00 ₹</div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2 class="card-title">New Transaction</h2>
+                <form id="transaction-form">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="transaction-flow">Transaction Type</label>
+                            <select id="transaction-flow" required onchange="toggleAccountSelect()">
+                                <option value="Money In">Money In</option>
+                                <option value="Money Out">Money Out</option>
+                                <option value="Transfer">Transfer</option>
+                            </select>
+                        </div>
+                        
+                        <div id="account-select" class="input-group">
+                            <label for="account-type">Account</label>
+                            <select id="account-type" required>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank">Bank</option>
+                            </select>
+                        </div>
+
+                        <div id="transfer-fields" class="input-group" style="display: none;">
+                            <label for="transfer-to">Transfer To</label>
+                            <select id="transfer-to" required>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank">Bank</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="item-name">Description</label>
+                            <input type="text" id="item-name" required placeholder="Enter description">
+                        </div>
+                        <div class="input-group">
+                            <label for="amount">Amount (₹)</label>
+                            <input type="number" id="amount" min="1" required placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;">Record Transaction</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="card-title">Transaction History</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date/Time</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                            <th>Account</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-history"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+<p class="subtitle" style="text-align: center;font-size: 13px" >Designed by thecodingcompany</p>
+    <script>
+        const CASH_KEY = 'shopCashBalance';
+        const BANK_KEY = 'shopBankBalance';
+        const TRANSACTIONS_KEY = 'shopTransactions';
+
+        let cashBalance = 0;
+        let bankBalance = 0;
+        let transactions = [];
+
+        function loadData() {
+            const cashData = sessionStorage.getItem(CASH_KEY);
+            const bankData = sessionStorage.getItem(BANK_KEY);
+            const transData = sessionStorage.getItem(TRANSACTIONS_KEY);
+            
+            cashBalance = cashData ? parseFloat(cashData) : 0;
+            bankBalance = bankData ? parseFloat(bankData) : 0;
+            transactions = transData ? JSON.parse(transData) : [];
+            
+            document.getElementById('initial-cash').value = cashBalance;
+            document.getElementById('initial-bank').value = bankBalance;
+            
+            updateDisplay();
+            renderTransactions();
+            toggleAccountSelect();
+        }
+
+        function saveData() {
+            sessionStorage.setItem(CASH_KEY, cashBalance.toFixed(2));
+            sessionStorage.setItem(BANK_KEY, bankBalance.toFixed(2));
+            sessionStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(transactions));
+        }
+
+        function updateDisplay() {
+            document.getElementById('current-cash').textContent = cashBalance.toFixed(2) + ' ₹';
+            document.getElementById('current-bank').textContent = bankBalance.toFixed(2) + ' ₹';
+        }
+
+        window.setInitialBalance = function() {
+            const initialCash = parseFloat(document.getElementById('initial-cash').value) || 0;
+            const initialBank = parseFloat(document.getElementById('initial-bank').value) || 0;
+
+            if (confirm('Set new initial balances? This will clear ALL existing transactions.')) {
+                cashBalance = initialCash;
+                bankBalance = initialBank;
+                transactions = [];
+                saveData();
+                updateDisplay();
+                renderTransactions();
+                alert('Initial balances set!');
+            }
+        }
+
+        window.clearAllRecords = function() {
+            if (confirm("⚠️ WARNING: This will delete ALL records. Are you sure?")) {
+                cashBalance = 0;
+                bankBalance = 0;
+                transactions = [];
+                sessionStorage.clear();
+                updateDisplay();
+                renderTransactions();
+                document.getElementById('initial-cash').value = 0;
+                document.getElementById('initial-bank').value = 0;
+                alert('All records deleted.');
+            }
+        }
+        
+        window.downloadRecords = function() {
+            if (transactions.length === 0) {
+                alert("No records to download!");
+                return;
+            }
+
+            const header = "Date/Time,Flow,Description,Amount,Account,TransferFrom,TransferTo\n";
+            const csvRows = transactions.map(t => {
+                const item = t.item ? t.item.replace(/"/g, '""') : '';
+                const amount = t.amount ? t.amount.toFixed(2) : 0;
+                const account = t.account || '';
+                const transferFrom = t.transferFrom || '';
+                const transferTo = t.transferTo || '';
+                return `${t.dateTime},${t.flow},"${item}",${amount},${account},${transferFrom},${transferTo}`;
+            });
+
+            const csvContent = header + csvRows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Shop_Balance_Records_${date}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            alert(`Downloaded as Shop_Balance_Records_${date}.csv!`);
+        }
+
+        window.toggleAccountSelect = function() {
+            const flow = document.getElementById('transaction-flow').value;
+            const accountSelect = document.getElementById('account-select');
+            const transferFields = document.getElementById('transfer-fields');
+
+            if (flow === 'Transfer') {
+                accountSelect.style.display = 'none';
+                transferFields.style.display = 'block';
+            } else {
+                accountSelect.style.display = 'block';
+                transferFields.style.display = 'none';
+            }
+        }
+
+        function renderTransactions() {
+            const historyBody = document.getElementById('transaction-history');
+            historyBody.innerHTML = '';
+
+            transactions.forEach((transaction, index) => {
+                const row = historyBody.insertRow();
+                
+                row.insertCell(0).textContent = transaction.dateTime;
+                
+                let flowText, accountDisplay;
+                if (transaction.flow === 'Money In') {
+                    flowText = 'IN';
+                    accountDisplay = transaction.account;
+                } else if (transaction.flow === 'Money Out') {
+                    flowText = 'OUT';
+                    accountDisplay = transaction.account;
+                } else {
+                    flowText = `${transaction.transferFrom} → ${transaction.transferTo}`;
+                    accountDisplay = transaction.transferFrom;
+                }
+                
+                row.insertCell(1).textContent = flowText;
+                row.insertCell(2).textContent = transaction.item;
+
+                const amountCell = row.insertCell(3);
+                amountCell.textContent = transaction.amount.toFixed(2);
+                
+                if (transaction.flow === 'Money In') {
+                    amountCell.classList.add('income');
+                } else if (transaction.flow === 'Money Out') {
+                    amountCell.classList.add('expense');
+                } else {
+                    amountCell.classList.add('transfer');
+                }
+
+                row.insertCell(4).textContent = accountDisplay;
+
+                const actionCell = row.insertCell(5);
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'Delete';
+                deleteButton.className = 'btn-danger';
+                deleteButton.onclick = () => deleteTransaction(index);
+                actionCell.appendChild(deleteButton);
+            });
+        }
+
+        window.deleteTransaction = function(index) {
+            if (!confirm("Delete this transaction? This will reverse the balances.")) return;
+
+            const deleted = transactions[index];
+            const amount = deleted.amount;
+            const flow = deleted.flow;
+            const account = deleted.account;
+
+            if (flow === 'Money In') {
+                if (account === 'Cash') cashBalance -= amount;
+                else if (account === 'Bank') bankBalance -= amount;
+            } else if (flow === 'Money Out') {
+                if (account === 'Cash') cashBalance += amount;
+                else if (account === 'Bank') bankBalance += amount;
+            } else if (flow === 'Transfer') {
+                if (deleted.transferTo === 'Cash') {
+                    cashBalance -= amount;
+                    bankBalance += amount;
+                } else {
+                    bankBalance -= amount;
+                    cashBalance += amount;
+                }
+            }
+
+            transactions.splice(index, 1);
+            saveData();
+            updateDisplay();
+            renderTransactions();
+        }
+
+        function addTransaction(event) {
+            event.preventDefault();
+
+            const flow = document.getElementById('transaction-flow').value;
+            const itemName = document.getElementById('item-name').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid, positive amount.");
+                return;
+            }
+
+            let newTransaction = {
+                dateTime: new Date().toLocaleString(),
+                flow: flow,
+                item: itemName,
+                amount: amount,
+            };
+
+            if (flow === 'Money In') {
+                const account = document.getElementById('account-type').value;
+                newTransaction.account = account;
+                if (account === 'Cash') cashBalance += amount;
+                else bankBalance += amount;
+            } else if (flow === 'Money Out') {
+                const account = document.getElementById('account-type').value;
+                newTransaction.account = account;
+
+                if (account === 'Cash' && cashBalance < amount) {
+                    alert("Error: Insufficient Cash balance.");
+                    return;
+                }
+                if (account === 'Bank' && bankBalance < amount) {
+                    alert("Error: Insufficient Bank balance.");
+                    return;
+                }
+
+                if (account === 'Cash') cashBalance -= amount;
+                else bankBalance -= amount;
+            } else if (flow === 'Transfer') {
+                const transferTo = document.getElementById('transfer-to').value;
+                const transferFrom = (transferTo === 'Cash' ? 'Bank' : 'Cash');
+                
+                newTransaction.transferFrom = transferFrom;
+                newTransaction.transferTo = transferTo;
+                newTransaction.account = transferFrom;
+
+                if (transferFrom === 'Bank' && bankBalance < amount) {
+                    alert("Error: Insufficient funds in Bank.");
+                    return;
+                }
+                if (transferFrom === 'Cash' && cashBalance < amount) {
+                    alert("Error: Insufficient funds in Cash.");
+                    return;
+                }
+                
+                if (transferFrom === 'Bank') {
+                    bankBalance -= amount;
+                    cashBalance += amount;
+                } else {
+                    cashBalance -= amount;
+                    bankBalance += amount;
+                }
+            }
+
+            transactions.unshift(newTransaction);
+            saveData();
+            updateDisplay();
+            renderTransactions();
+
+            document.getElementById('transaction-form').reset();
+            document.getElementById('transaction-flow').focus();
+            toggleAccountSelect();
+        }
+
+        document.getElementById('transaction-form').addEventListener('submit', addTransaction);
+        window.onload = loadData;
+    </script>
+</body>
+</html>
